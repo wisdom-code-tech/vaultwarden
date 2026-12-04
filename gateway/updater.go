@@ -22,10 +22,11 @@ import (
 	"time"
 )
 
-const updaterSocket = "/run/vaultwarden-updater/control.sock"
+const packageAppName = "wisdomcode.vaultwarden"
+const updaterSocket = "/run/wisdomcode.vaultwarden-updater/control.sock"
 const appCenterSocket = "/var/run/com.trim.app.center.sock"
-const installedManifest = "/var/apps/vaultwarden/manifest"
-const updaterStateDir = "/var/lib/vaultwarden-updater"
+const installedManifest = "/var/apps/" + packageAppName + "/manifest"
+const updaterStateDir = "/var/lib/wisdomcode.vaultwarden-updater"
 
 type installState struct {
 	Phase   string `json:"phase"`
@@ -133,7 +134,7 @@ func currentInstalledVersion(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if manifest["appname"] != "vaultwarden" {
+	if manifest["appname"] != packageAppName {
 		return "", errors.New("已安装应用的 appname 不匹配")
 	}
 	version := manifest["version"]
@@ -188,7 +189,7 @@ func validateUpdatePackage(path, version string) error {
 			if err != nil {
 				return err
 			}
-			if manifest["appname"] != "vaultwarden" || manifest["version"] != version || manifest["platform"] != "x86" {
+			if manifest["appname"] != packageAppName || manifest["version"] != version || manifest["platform"] != "x86" {
 				return errors.New("FPK 应用名称、版本或架构不匹配")
 			}
 			manifestFound = true
@@ -429,7 +430,7 @@ func (u *updater) perform(ctx context.Context) error {
 			return err
 		}
 	}
-	if !staged.Installed || staged.AppName != "vaultwarden" || staged.Version != release.Version || staged.PackageType == "" {
+	if !staged.Installed || staged.AppName != packageAppName || staged.Version != release.Version || staged.PackageType == "" {
 		return errors.New("应用中心识别的包身份或已安装状态不匹配")
 	}
 	var info struct {
@@ -437,7 +438,7 @@ func (u *updater) perform(ctx context.Context) error {
 			Volume int `json:"installedVolumeID"`
 		} `json:"wizardInfo"`
 	}
-	identity := map[string]any{"appName": "vaultwarden", "updateVersion": release.Version, "packageType": staged.PackageType, "language": "zh-CN"}
+	identity := map[string]any{"appName": packageAppName, "updateVersion": release.Version, "packageType": staged.PackageType, "language": "zh-CN"}
 	if err := u.center.call(ctx, "update/info", identity, &info); err != nil {
 		return err
 	}

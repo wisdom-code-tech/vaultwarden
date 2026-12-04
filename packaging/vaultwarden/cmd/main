@@ -6,7 +6,7 @@ run_as_package "$@" || exit 1
 APP_BINARY="${TRIM_APPDEST}/server/vaultwarden"
 GATEWAY_BINARY="${TRIM_APPDEST}/server/gateway-proxy"
 GATEWAY_SOCKET="${TRIM_APPDEST}/vaultwarden.sock"
-GATEWAY_PREFIX="/app/vaultwarden"
+GATEWAY_PREFIX="/app/wisdomcode.vaultwarden"
 ENV_FILE="${TRIM_PKGETC}/vaultwarden.env"
 GATEWAY_PID_FILE="${TRIM_PKGVAR}/gateway-proxy.pid"
 LOG_FILE="${TRIM_PKGVAR}/vaultwarden.log"

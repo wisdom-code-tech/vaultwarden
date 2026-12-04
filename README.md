@@ -16,7 +16,7 @@
 
 Vaultwarden 不设置显式 `DOMAIN`，默认在 `127.0.0.1:8222` 的根路径提供服务。端口隧道或反向代理的上游只需填写 `http://127.0.0.1:8222`；修改本地端口后使用对应的新端口。
 
-统一网关访问前缀固定为 `/app/vaultwarden`。静态 Go 适配器会把 fnOS 转发到 Unix Socket 的公开前缀剥离，再转发到 Vaultwarden 根路径；WebSocket Upgrade 请求会原样透传。
+统一网关访问前缀固定为 `/app/wisdomcode.vaultwarden`。静态 Go 适配器会把 fnOS 转发到 Unix Socket 的公开前缀剥离，再转发到 Vaultwarden 根路径；WebSocket Upgrade 请求会原样透传。
 
 ## 构建
 
@@ -68,7 +68,7 @@ gh secret set FNOS_SIGNING_PRIVATE_KEY < /安全目录/developer.key
 
 表中的 RC 14 为新规则示例；历史已发布的 RC 14 保持原样。每个上游版本的全部 RC 都低于其正式包，下一上游补丁的包版本高于上一补丁的全部修订。发布文件名使用实际 FPK 版本，例如 `vaultwarden-1.37.5515-fnos.fpk`。
 
-**已安装旧 `1.37.5-rc14` 或 `1.37.5` 的用户：**从新 Release 下载 FPK，在飞牛「应用中心 → 手动安装」直接选择新包覆盖升级，无需卸载。旧更新器不识别新标签，首次迁移需要手动安装；之后的更新器按实际 FPK 数字版本比较，不再把同一上游的旧裸版本当作可安装升级。历史 Release 和资产保留，不覆盖。
+**从修订 17 起，应用包名为 `wisdomcode.vaultwarden`。** 修订 16 及之前使用 `vaultwarden`，属于不同应用身份，不能直接覆盖升级。新包使用独立的应用目录、运行用户、网关前缀和升级助手。旧安装的数据不会自动迁移；切换前需备份并安排迁移，不要卸载并删除旧数据。两个应用默认使用相同端口，切换运行时需停止旧实例或调整端口。
 
 构建使用官方 `linux/amd64` 静态产物和 `fnpack 1.3.4`，发布 FPK 与 `SHA256SUMS`。
 
@@ -76,7 +76,7 @@ gh secret set FNOS_SIGNING_PRIVATE_KEY < /安全目录/developer.key
 
 ## 管理页面
 
-fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认打开管理页，通过页面内的「打开密码库」进入 Vaultwarden。管理页路径为 `/app/vaultwarden/manage/`，统一网关注册前缀保持为 `/app/vaultwarden`，同时承载管理页和密码库，复用现有 Unix Socket，不额外开放服务端口。
+fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认打开管理页，通过页面内的「打开密码库」进入 Vaultwarden。管理页路径为 `/app/wisdomcode.vaultwarden/manage/`，统一网关注册前缀保持为 `/app/wisdomcode.vaultwarden`，同时承载管理页和密码库，复用现有 Unix Socket，不额外开放服务端口。
 
 - 显示 Vaultwarden `/alive` 健康检查结果、实际监听端口、上游程序版本和实际 FPK 包版本；可见时每 15 秒刷新状态。
 - 点击「检查更新」查询本仓库 GitHub Releases，按版本号选择最新正式版。过滤草稿、预发布和 RC 标签，并要求 FPK 与 `SHA256SUMS` 均已上传；不会把上游尚未打包的版本显示为可更新。
@@ -85,9 +85,9 @@ fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认
 
 ### 在 NAS 上下载并安装
 
-从 `1.37.5-rc14` 起，安装和升级 FPK 时自动部署系统升级助手，无需 SSH 安装。生命周期以 root 执行部署工作；网关、密码库和配置回调在读取 `vaultwarden.env` 之前切换至 `vaultwarden` 专用用户，网关也会拒绝以 root 启动。
+从 `1.37.5-rc14` 起，安装和升级 FPK 时自动部署系统升级助手，无需 SSH 安装。生命周期以 root 执行部署工作；网关、密码库和配置回调在读取 `vaultwarden.env` 之前切换至 `wisdomcode_vaultwarden` 专用用户，网关也会拒绝以 root 启动。
 
-升级助手位于 root 管理的 `/usr/local/libexec/vaultwarden-updater`，由独立 systemd 服务运行。应用代码目录由 root 持有，专用用户保留数据目录及网关 Socket 所需的写入权限。管理页面仅通过受文件权限保护的 Unix Socket 请求升级，不能传入安装包 URL、路径、版本或命令。
+升级助手位于 root 管理的 `/usr/local/libexec/wisdomcode.vaultwarden-updater`，由独立 systemd 服务运行。应用代码目录由 root 持有，专用用户保留数据目录及网关 Socket 所需的写入权限。管理页面仅通过受文件权限保护的 Unix Socket 请求升级，不能传入安装包 URL、路径、版本或命令。
 
 点击「下载并安装正式版」后，助手重新选择最新正式 FPK，完成 SHA256、文件大小、应用身份、版本、架构和升级向导检查，再调用系统应用中心的原位升级接口，沿用现有存储卷。只包含说明文字的升级向导可自动处理；需要填写表单的版本要求手动安装。未启用无人值守定时安装。
 
@@ -98,8 +98,8 @@ fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认
 如果提交系统任务时丢失响应或助手异常重启，页面会显示结果待核实并阻止重复安装。管理员需先在系统应用中心确认任务结果。诊断日志：
 
 ```bash
-sudo systemctl status vaultwarden-updater.service
-sudo journalctl -u vaultwarden-updater.service -n 100 --no-pager
+sudo systemctl status wisdomcode.vaultwarden-updater.service
+sudo journalctl -u wisdomcode.vaultwarden-updater.service -n 100 --no-pager
 ```
 
 ## 安装后
@@ -107,7 +107,7 @@ sudo journalctl -u vaultwarden-updater.service -n 100 --no-pager
 安装向导提供端口和注册策略设置。启动日志位于：
 
 ```text
-/var/apps/vaultwarden/var/vaultwarden.log
+/var/apps/wisdomcode.vaultwarden/var/vaultwarden.log
 ```
 
 Vaultwarden Web Vault 的 WebCrypto 要求安全上下文。生产使用时必须由隧道、反向代理或 fnOS 统一网关提供 HTTPS；不要把 Vaultwarden 后端端口直接暴露到互联网。

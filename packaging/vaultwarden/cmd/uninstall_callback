@@ -14,10 +14,10 @@ resolve_volume_root() {
   [ -n "${resolved_var}" ] || resolved_var="${var_path}"
   resolved_var="${resolved_var%/}"
 
-  if ! printf '%s\n' "${resolved_var}" | grep -Eq '^/vol[0-9]+/@appdata/vaultwarden$'; then
+  if ! printf '%s\n' "${resolved_var}" | grep -Eq '^/vol[0-9]+/@appdata/wisdomcode\.vaultwarden$'; then
     return 1
   fi
-  printf '%s\n' "${resolved_var%/@appdata/vaultwarden}"
+  printf '%s\n' "${resolved_var%/@appdata/wisdomcode.vaultwarden}"
 }
 
 empty_app_directory() {
@@ -39,7 +39,7 @@ if [ "${wizard_data_action:-keep}" = "delete" ]; then
   }
 
   for storage_dir in @appdata @appconf @apphome @appmeta @apptemp; do
-    empty_app_directory "${volume_root}/${storage_dir}/vaultwarden" || exit 1
+    empty_app_directory "${volume_root}/${storage_dir}/wisdomcode.vaultwarden" || exit 1
   done
 fi
 exit 0

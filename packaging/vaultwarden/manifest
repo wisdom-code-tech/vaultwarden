@@ -1,5 +1,5 @@
-appname        = vaultwarden
-version        = 1.37.5516
+appname        = wisdomcode.vaultwarden
+version        = 1.37.5517
 display_name   = Vaultwarden
 desc           = 飞牛OS轻量、兼容 Bitwarden 原生应用客户端的自托管密码管理服务。
 source         = thirdparty
@@ -14,5 +14,5 @@ checkport      = true
 service_port   = 8222
 disable_authorization_path = true
 desktop_uidir = ui
-desktop_applaunchname = vaultwarden.Management
-changelog = Vaultwarden 1.37.5；fnOS 正式版，修订 16（FPK 1.37.5516）。
+desktop_applaunchname = wisdomcode.vaultwarden.main
+changelog = Vaultwarden 1.37.5；fnOS 正式版，修订 17（FPK 1.37.5517）。

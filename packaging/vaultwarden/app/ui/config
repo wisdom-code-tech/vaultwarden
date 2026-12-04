@@ -1,13 +1,13 @@
 {
   ".url": {
-    "vaultwarden.Management": {
+    "wisdomcode.vaultwarden.main": {
       "title": "Vaultwarden",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
       "gatewaySocket": "vaultwarden.sock",
-      "gatewayPrefix": "/app/vaultwarden",
-      "url": "/app/vaultwarden/manage/",
+      "gatewayPrefix": "/app/wisdomcode.vaultwarden",
+      "url": "/app/wisdomcode.vaultwarden/manage/",
       "allUsers": false
     }
   }
