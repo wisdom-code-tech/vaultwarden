@@ -74,9 +74,9 @@ func TestManagementAuthorizationAndProxy(t *testing.T) {
 		fmt.Fprint(writer, "vault-proxy:"+request.URL.Path)
 	})
 	handler := newManagementHandler(config{
-		prefix: "/app/wisdomcode.vaultwarden", vaultwardenPath: binaryPath, packageVersion: "1.37.1",
+		prefix: "/app/vaultwarden", vaultwardenPath: binaryPath, packageVersion: "1.37.1",
 	}, proxy)
-	for _, path := range []string{"/app/wisdomcode.vaultwarden/manage", "/app/wisdomcode.vaultwarden/manage/", "/app/wisdomcode.vaultwarden/manage/app.js", "/app/wisdomcode.vaultwarden/manage/api/status", "/app/wisdomcode.vaultwarden/manage/api/updates", "/app/wisdomcode.vaultwarden/manage/api/installer", "/app/wisdomcode.vaultwarden/manage/api/install-status", "/app/wisdomcode.vaultwarden/manage/api/install"} {
+	for _, path := range []string{"/app/vaultwarden/manage", "/app/vaultwarden/manage/", "/app/vaultwarden/manage/app.js", "/app/vaultwarden/manage/api/status", "/app/vaultwarden/manage/api/updates", "/app/vaultwarden/manage/api/installer", "/app/vaultwarden/manage/api/install-status", "/app/vaultwarden/manage/api/install"} {
 		for _, admin := range []string{"", "false", "TRUE"} {
 			request := httptest.NewRequest(http.MethodGet, path, nil)
 			request.Header.Set("X-Trim-Isadmin", admin)
@@ -87,7 +87,7 @@ func TestManagementAuthorizationAndProxy(t *testing.T) {
 			}
 		}
 	}
-	for _, path := range []string{"/app/wisdomcode.vaultwarden/", "/app/wisdomcode.vaultwarden/api/sync", "/identity/connect/token"} {
+	for _, path := range []string{"/app/vaultwarden/", "/app/vaultwarden/api/sync", "/identity/connect/token"} {
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
 		if response.Body.String() != "vault-proxy:"+path {
@@ -95,7 +95,7 @@ func TestManagementAuthorizationAndProxy(t *testing.T) {
 		}
 	}
 	for _, file := range []string{"", "style.css", "app.js"} {
-		request := httptest.NewRequest(http.MethodGet, "/app/wisdomcode.vaultwarden/manage/"+file, nil)
+		request := httptest.NewRequest(http.MethodGet, "/app/vaultwarden/manage/"+file, nil)
 		request.Header.Set("X-Trim-Isadmin", "true")
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)

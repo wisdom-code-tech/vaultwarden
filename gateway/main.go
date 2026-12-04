@@ -40,7 +40,7 @@ func parseConfig() (config, error) {
 	var updaterService bool
 	flag.StringVar(&socketPath, "socket", "", "Unix socket path exposed to the fnOS gateway")
 	flag.StringVar(&upstreamRaw, "upstream", "http://127.0.0.1:8222", "Vaultwarden upstream URL")
-	flag.StringVar(&prefix, "prefix", "/app/wisdomcode.vaultwarden", "gateway path prefix")
+	flag.StringVar(&prefix, "prefix", "/app/vaultwarden", "gateway path prefix")
 	flag.StringVar(&vaultwardenPath, "vaultwarden", "", "Vaultwarden executable managed by this gateway")
 	flag.StringVar(&packageVersion, "package-version", "", "installed fnOS package version")
 	flag.BoolVar(&updaterService, "updater-service", false, "run the lifecycle-managed privileged update service")

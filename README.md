@@ -16,7 +16,7 @@
 
 Vaultwarden 不设置显式 `DOMAIN`，默认在 `127.0.0.1:8222` 的根路径提供服务。端口隧道或反向代理的上游只需填写 `http://127.0.0.1:8222`；修改本地端口后使用对应的新端口。
 
-统一网关访问前缀固定为 `/app/wisdomcode.vaultwarden`。静态 Go 适配器会把 fnOS 转发到 Unix Socket 的公开前缀剥离，再转发到 Vaultwarden 根路径；WebSocket Upgrade 请求会原样透传。
+统一网关访问前缀固定为 `/app/vaultwarden`。静态 Go 适配器会把 fnOS 转发到 Unix Socket 的公开前缀剥离，再转发到 Vaultwarden 根路径；WebSocket Upgrade 请求会原样透传。
 
 ## 构建
 
@@ -76,7 +76,7 @@ gh secret set FNOS_SIGNING_PRIVATE_KEY < /安全目录/developer.key
 
 ## 管理页面
 
-fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认打开管理页，通过页面内的「打开密码库」进入 Vaultwarden。管理页路径为 `/app/wisdomcode.vaultwarden/manage/`，统一网关注册前缀保持为 `/app/wisdomcode.vaultwarden`，同时承载管理页和密码库，复用现有 Unix Socket，不额外开放服务端口。
+fnOS 桌面只显示「Vaultwarden」iframe 入口，仅管理员可见，默认打开管理页，通过页面内的「打开密码库」进入 Vaultwarden。管理页路径为 `/app/vaultwarden/manage/`，统一网关注册前缀保持为 `/app/vaultwarden`，同时承载管理页和密码库，复用现有 Unix Socket，不额外开放服务端口。
 
 - 显示 Vaultwarden `/alive` 健康检查结果、实际监听端口、上游程序版本和实际 FPK 包版本；可见时每 15 秒刷新状态。
 - 点击「检查更新」查询本仓库 GitHub Releases，按版本号选择最新正式版。过滤草稿、预发布和 RC 标签，并要求 FPK 与 `SHA256SUMS` 均已上传；不会把上游尚未打包的版本显示为可更新。
