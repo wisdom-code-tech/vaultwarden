@@ -68,10 +68,10 @@ func TestReverseProxyStripsGatewayPrefix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/vaultwarden"))
+	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/fn-vaultwarden"))
 	defer proxy.Close()
 
-	request, err := http.NewRequest(http.MethodGet, proxy.URL+"/app/vaultwarden/api/sync?excludeDomains=true", nil)
+	request, err := http.NewRequest(http.MethodGet, proxy.URL+"/app/fn-vaultwarden/api/sync?excludeDomains=true", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestReverseProxyStripsGatewayPrefix(t *testing.T) {
 	if forwarded.Host != "nas.example.test" {
 		t.Fatalf("host was not preserved: %s", forwarded.Host)
 	}
-	if forwarded.Header.Get("X-Forwarded-Prefix") != "/app/vaultwarden" {
+	if forwarded.Header.Get("X-Forwarded-Prefix") != "/app/fn-vaultwarden" {
 		t.Fatalf("missing forwarded prefix: %s", forwarded.Header.Get("X-Forwarded-Prefix"))
 	}
 	if forwarded.Header.Get("X-Forwarded-Proto") != "https" {
@@ -116,7 +116,7 @@ func TestReverseProxyKeepsRootPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/vaultwarden"))
+	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/fn-vaultwarden"))
 	defer proxy.Close()
 
 	response, err := http.Get(proxy.URL + "/identity/connect/token")
@@ -139,19 +139,19 @@ func TestReverseProxyPrefixesRedirectsAndCookies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/vaultwarden"))
+	proxy := httptest.NewServer(newReverseProxy(upstreamURL, "/app/fn-vaultwarden"))
 	defer proxy.Close()
 	client := &http.Client{CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
-	response, err := client.Get(proxy.URL + "/app/vaultwarden/admin")
+	response, err := client.Get(proxy.URL + "/app/fn-vaultwarden/admin")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer response.Body.Close()
-	if location := response.Header.Get("Location"); location != "/app/vaultwarden/admin" {
+	if location := response.Header.Get("Location"); location != "/app/fn-vaultwarden/admin" {
 		t.Fatalf("unexpected redirect location: %s", location)
 	}
 	cookies := response.Cookies()
-	if len(cookies) != 1 || cookies[0].Path != "/app/vaultwarden" {
+	if len(cookies) != 1 || cookies[0].Path != "/app/fn-vaultwarden" {
 		t.Fatalf("unexpected cookies: %#v", cookies)
 	}
 }

@@ -6,12 +6,12 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=root
-Group=wisdomcode_vaultwarden
-ExecStart=/usr/local/libexec/wisdomcode.vaultwarden-updater -updater-service
+Group=fn_vaultwarden
+ExecStart=/usr/local/libexec/fn-vaultwarden-updater -updater-service
 ExecReload=/bin/kill -USR1 $MAINPID
-RuntimeDirectory=wisdomcode.vaultwarden-updater
+RuntimeDirectory=fn-vaultwarden-updater
 RuntimeDirectoryMode=0750
-StateDirectory=wisdomcode.vaultwarden-updater
+StateDirectory=fn-vaultwarden-updater
 StateDirectoryMode=0700
 UMask=0077
 Restart=always
@@ -22,7 +22,7 @@ ProtectHome=true
 PrivateTmp=true
 PrivateDevices=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/run/wisdomcode.vaultwarden-updater /var/lib/wisdomcode.vaultwarden-updater
+ReadWritePaths=/run/fn-vaultwarden-updater /var/lib/fn-vaultwarden-updater
 
 [Install]
 WantedBy=multi-user.target

@@ -154,7 +154,7 @@ jobs:
             echo "- 使用飞牛开发者证书签名，包含 META-INF 签名及文件校验信息。"
             echo "- 安装前请校验 SHA256SUMS"
             echo "- 上游程序版本：${VERSION}；fnOS 包版本：${PACKAGE_VERSION}。"
-            echo "- 应用包名：wisdomcode.vaultwarden；桌面入口、运行用户、网关与升级助手已同步。"
+            echo "- 应用包名：fn-vaultwarden；桌面入口、运行用户、网关与升级助手已同步。"
             echo "- 修订 16 及之前的包名为 vaultwarden，不能直接覆盖升级；数据不会自动迁移，请先备份并安排迁移。切换运行时需停止旧实例或调整端口。"
           } > "${notes_file}"
           release_flags=("--latest=${MAKE_LATEST}")

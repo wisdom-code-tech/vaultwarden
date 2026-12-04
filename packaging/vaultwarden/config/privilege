@@ -2,7 +2,7 @@
   "defaults": {
     "run-as": "root"
   },
-  "username": "wisdomcode_vaultwarden",
-  "groupname": "wisdomcode_vaultwarden"
+  "username": "fn_vaultwarden",
+  "groupname": "fn_vaultwarden"
 }
 

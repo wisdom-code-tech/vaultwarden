@@ -22,11 +22,11 @@ import (
 	"time"
 )
 
-const packageAppName = "wisdomcode.vaultwarden"
-const updaterSocket = "/run/wisdomcode.vaultwarden-updater/control.sock"
+const packageAppName = "fn-vaultwarden"
+const updaterSocket = "/run/fn-vaultwarden-updater/control.sock"
 const appCenterSocket = "/var/run/com.trim.app.center.sock"
 const installedManifest = "/var/apps/" + packageAppName + "/manifest"
-const updaterStateDir = "/var/lib/wisdomcode.vaultwarden-updater"
+const updaterStateDir = "/var/lib/fn-vaultwarden-updater"
 
 type installState struct {
 	Phase   string `json:"phase"`

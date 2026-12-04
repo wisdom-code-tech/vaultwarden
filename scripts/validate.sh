@@ -39,11 +39,11 @@ fields = lambda path: dict(line.split("=", 1) for line in path.read_text().split
 manifest = {k.strip(): v.strip() for k, v in fields(package / "manifest").items()}
 metadata = json.loads((package / "app/server/PACKAGE.json").read_text())
 expected = package_version(metadata["upstream_version"], metadata["revision"], metadata["channel"])
-assert manifest["appname"] == "wisdomcode.vaultwarden", "应用包名不一致"
+assert manifest["appname"] == "fn-vaultwarden", "应用包名不一致"
 assert manifest["version"] == metadata["package_version"] == expected, "FPK 版本与元数据不一致"
 assert fields(package / "app/server/UPSTREAM")["version"] == metadata["upstream_version"], "实际上游程序版本与包元数据不一致"
 PY
-jq -e '.defaults["run-as"] == "root" and .username == "wisdomcode_vaultwarden" and .groupname == "wisdomcode_vaultwarden"' "${PACKAGE_DIR}/config/privilege" >/dev/null
+jq -e '.defaults["run-as"] == "root" and .username == "fn_vaultwarden" and .groupname == "fn_vaultwarden"' "${PACKAGE_DIR}/config/privilege" >/dev/null
 
 for json_file in config/privilege config/resource app/ui/config app/server/PACKAGE.json wizard/install wizard/config wizard/uninstall wizard/upgrade; do
   jq -e . "${PACKAGE_DIR}/${json_file}" >/dev/null

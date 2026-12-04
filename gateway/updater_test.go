@@ -74,13 +74,13 @@ func TestDownloadedUpdateMustMatchChecksumAndIdentity(t *testing.T) {
 		badHash, badSize               bool
 		wantError                      bool
 	}{
-		{"valid", "wisdomcode.vaultwarden", "1.37.2515", `[{"items":[{"type":"tips"}]}]`, false, false, false},
+		{"valid", "fn-vaultwarden", "1.37.2515", `[{"items":[{"type":"tips"}]}]`, false, false, false},
 		{"old-app", "vaultwarden", "1.37.2515", `[]`, false, false, true},
 		{"wrong-app", "other-app", "1.37.2515", `[]`, false, false, true},
-		{"wrong-version", "wisdomcode.vaultwarden", "1.37.3", `[]`, false, false, true},
-		{"interactive-wizard", "wisdomcode.vaultwarden", "1.37.2515", `[{"items":[{"type":"password"}]}]`, false, false, true},
-		{"bad-sha256", "wisdomcode.vaultwarden", "1.37.2515", `[]`, true, false, true},
-		{"truncated", "wisdomcode.vaultwarden", "1.37.2515", `[]`, false, true, true},
+		{"wrong-version", "fn-vaultwarden", "1.37.3", `[]`, false, false, true},
+		{"interactive-wizard", "fn-vaultwarden", "1.37.2515", `[{"items":[{"type":"password"}]}]`, false, false, true},
+		{"bad-sha256", "fn-vaultwarden", "1.37.2515", `[]`, true, false, true},
+		{"truncated", "fn-vaultwarden", "1.37.2515", `[]`, false, true, true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			fpk := testUpdateFPK(t, test.appname, test.version, test.wizard)
@@ -107,7 +107,7 @@ func TestUpdaterUsesOriginalVolumeAndOnlyUpgradeRoutes(t *testing.T) {
 		t.Run(fmt.Sprint(loseTaskResponse), func(t *testing.T) {
 			directory := t.TempDir()
 			manifestPath := filepath.Join(directory, "manifest")
-			if err := os.WriteFile(manifestPath, []byte("appname=wisdomcode.vaultwarden\nversion=1.37.1\n"), 0600); err != nil {
+			if err := os.WriteFile(manifestPath, []byte("appname=fn-vaultwarden\nversion=1.37.1\n"), 0600); err != nil {
 				t.Fatal(err)
 			}
 			var routes []string
@@ -131,13 +131,13 @@ func TestUpdaterUsesOriginalVolumeAndOnlyUpgradeRoutes(t *testing.T) {
 					}
 					data = map[string]string{"downloadTaskId": "stage-test"}
 				case "/rpc/v1/download/status":
-					data = map[string]any{"status": 2, "appName": "wisdomcode.vaultwarden", "version": "1.37.2515", "packageType": "fpk", "installed": true}
+					data = map[string]any{"status": 2, "appName": "fn-vaultwarden", "version": "1.37.2515", "packageType": "fpk", "installed": true}
 				case "/rpc/v1/update/task":
 					params := body["systemParameters"].(map[string]any)
 					if params["installVolumeID"] != float64(2) || params["dataVolumeId"] != float64(2) || params["immediateStart"] != true {
 						t.Errorf("incorrect upgrade parameters: %+v", params)
 					}
-					if body["appName"] != "wisdomcode.vaultwarden" || body["updateVersion"] != "1.37.2515" {
+					if body["appName"] != "fn-vaultwarden" || body["updateVersion"] != "1.37.2515" {
 						t.Errorf("incorrect package identity: %+v", body)
 					}
 					if loseTaskResponse {
@@ -146,7 +146,7 @@ func TestUpdaterUsesOriginalVolumeAndOnlyUpgradeRoutes(t *testing.T) {
 					}
 					data = map[string]string{"taskId": "upgrade-test"}
 				case "/rpc/v1/common/status":
-					if err := os.WriteFile(manifestPath, []byte("appname=wisdomcode.vaultwarden\nversion=1.37.2515\n"), 0600); err != nil {
+					if err := os.WriteFile(manifestPath, []byte("appname=fn-vaultwarden\nversion=1.37.2515\n"), 0600); err != nil {
 						t.Error(err)
 					}
 					data = map[string]any{"status": 2}
@@ -156,7 +156,7 @@ func TestUpdaterUsesOriginalVolumeAndOnlyUpgradeRoutes(t *testing.T) {
 				json.NewEncoder(w).Encode(map[string]any{"code": 0, "data": data})
 			}))
 			defer api.Close()
-			fpk := testUpdateFPK(t, "wisdomcode.vaultwarden", "1.37.2515", `[{"items":[{"type":"tips"}]}]`)
+			fpk := testUpdateFPK(t, "fn-vaultwarden", "1.37.2515", `[{"items":[{"type":"tips"}]}]`)
 			sum := sha256.Sum256(fpk)
 			client := api.Client()
 			transport := client.Transport
