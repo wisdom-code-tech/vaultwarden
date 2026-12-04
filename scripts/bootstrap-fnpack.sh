@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
-readonly FNPACK_VERSION="1.2.1"
-readonly DARWIN_ARM64_SHA256="36c798c434277dda8c52996e3f0a69a73b583458b2600d1d0374b9078805fb7a"
-readonly LINUX_AMD64_SHA256="72d2a4095da676b64510b023731a227b369d80f8079bc45ff8a2f802ec0480c1"
+readonly FNPACK_VERSION="1.3.4"
+readonly DARWIN_ARM64_SHA256="7ebe7f98fd4ace4be29991a4c5c7637de265740d6f19db2177d351e5ed307e6f"
+readonly LINUX_AMD64_SHA256="f1c8579c161b4dea79cbe193343a32a52b238a77312c73ade7672880408a0269"
 readonly PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly TOOL_DIR="${PROJECT_ROOT}/.tools"
-readonly TOOL_PATH="${TOOL_DIR}/fnpack"
+readonly TOOL_PATH="${TOOL_DIR}/fnpack-${FNPACK_VERSION}"
 
-if command -v fnpack >/dev/null 2>&1 || [ -x "${TOOL_PATH}" ]; then
+if [ -x "${TOOL_PATH}" ]; then
   exit 0
 fi
 

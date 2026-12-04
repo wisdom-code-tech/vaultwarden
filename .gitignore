@@ -8,3 +8,7 @@ packaging/vaultwarden/app/server/gateway-proxy
 packaging/vaultwarden/app/server/web-vault/
 packaging/vaultwarden/*.fpk
 *.fpk
+
+# 开发者签名私钥仅保存在本地或 Actions Secrets
+developer.key
+developer.csr

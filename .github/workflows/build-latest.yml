@@ -85,11 +85,30 @@ jobs:
             "${{ needs.check.outputs.revision }}" \
             "${{ needs.check.outputs.release_channel }}"
 
-      - name: 构建并校验 FPK
+      - name: 准备并校验打包内容
         env:
           VAULTWARDEN_VERSION: ${{ needs.check.outputs.version }}
           VAULTWARDEN_AMD64_MANIFEST: ""
-        run: make build
+        run: make tools gateway fetch validate
+
+      - name: 使用开发者证书签名打包
+        env:
+          FNPACK_PRIVATE_KEY: ${{ secrets.FNOS_SIGNING_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          : "${FNPACK_PRIVATE_KEY:?请配置 FNOS_SIGNING_PRIVATE_KEY 仓库 Secret}"
+          umask 077
+          FNPACK_KEY="$(mktemp "${RUNNER_TEMP}/fnos-signing.XXXXXX")"
+          export FNPACK_KEY
+          export FNPACK_CERT="${GITHUB_WORKSPACE}/certificates/developer.crt"
+          trap 'rm -f "${FNPACK_KEY}"' EXIT
+          printf '%s\n' "${FNPACK_PRIVATE_KEY}" > "${FNPACK_KEY}"
+          unset FNPACK_PRIVATE_KEY
+          ./scripts/build.sh
+          tar -tzf dist/vaultwarden.fpk > "${RUNNER_TEMP}/fpk-contents.txt"
+          for entry in signature.json checksums.json developer.crt; do
+            grep -Ex "(\./)?META-INF/${entry}" "${RUNNER_TEMP}/fpk-contents.txt"
+          done
 
       - name: 验证生命周期降权与升级助手部署
         run: sudo bash scripts/test-lifecycle.sh
@@ -132,6 +151,7 @@ jobs:
             echo "- 上游版本：https://github.com/dani-garcia/vaultwarden/releases/tag/${VERSION}"
             echo "- 架构：x86_64"
             echo "- 运行期不依赖 Docker"
+            echo "- 使用飞牛开发者证书签名，包含 META-INF 签名及文件校验信息。"
             echo "- 安装前请校验 SHA256SUMS"
             echo "- 上游程序版本：${VERSION}；fnOS 包版本：${PACKAGE_VERSION}。"
             echo "- 使用三段数字 FPK 版本修复旧 RC 转正式版被判为相同或更高版本的问题。"

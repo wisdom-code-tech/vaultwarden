@@ -20,10 +20,11 @@ Vaultwarden 不设置显式 `DOMAIN`，默认在 `127.0.0.1:8222` 的根路径�
 
 ## 构建
 
-依赖：`bash`、`curl`、`jq`、`tar`、`file`、`Go >= 1.22`、`fnpack >= 1.2.1`。
+依赖：`bash`、`curl`、`jq`、`tar`、`file`、`Go >= 1.22`、`fnpack 1.3.4`（由 `make tools` 按 SHA256 固定下载）。
 
 ```bash
-make build
+FNPACK_KEY=/安全目录/developer.key \
+FNPACK_CERT="$PWD/certificates/developer.crt" make build
 ```
 
 产物输出到 `dist/vaultwarden.fpk`。仅需重新校验时运行 `make validate`。
@@ -37,6 +38,18 @@ make build
 - **手动正式修订**：递增 `PACKAGING_REVISION` 后，勾选“正式版”可发布同一上游的新打包修订。旧版本或较低修订不会覆盖新正式包的 Latest。
 - **重复构建**：相同标签已存在时跳过；仅手动勾选 `force` 才覆盖该标签资产。修订号有效范围为 `1–499`，超过范围构建会明确失败。
 - **定时检查**：只比较独立的上游版本，忽略 RC 和打包修订变化，避免将 `1.37.5515` 误认为上游版本。
+
+### 发布签名
+
+公钥证书保存在 `certificates/developer.crt`；私钥仅配置为仓库 Actions Secret `FNOS_SIGNING_PRIVATE_KEY`，内容为完整 PEM 私钥，不做 Base64 编码。管理员可从本地设置：
+
+```bash
+gh secret set FNOS_SIGNING_PRIVATE_KEY < /安全目录/developer.key
+```
+
+工作流仅在签名步骤将私钥写入 runner 临时目录，权限为 `600`，步骤结束时删除。缺少私钥、证书失效或签名失败都会终止发布；发布前还会检查包内三个 `META-INF` 签名文件。证书到期前更新仓库中的证书；如同时更换密钥，也需更新 Secret。私钥不能提交到仓库或包含在构建产物中。
+
+本地构建也必须提供签名材料；未设置 `FNPACK_KEY` / `FNPACK_CERT` 时，fnpack 使用已导入的开发者证书和私钥。签名机制见[飞牛官方文档](https://developer.fnnas.com/docs/quick-started/app-signing/)。
 
 ### 版本规则与旧版迁移
 
@@ -57,7 +70,7 @@ make build
 
 **已安装旧 `1.37.5-rc14` 或 `1.37.5` 的用户：**从新 Release 下载 FPK，在飞牛「应用中心 → 手动安装」直接选择新包覆盖升级，无需卸载。旧更新器不识别新标签，首次迁移需要手动安装；之后的更新器按实际 FPK 数字版本比较，不再把同一上游的旧裸版本当作可安装升级。历史 Release 和资产保留，不覆盖。
 
-构建使用官方 `linux/amd64` 静态产物和 `fnpack 1.2.1`，发布 FPK 与 `SHA256SUMS`。
+构建使用官方 `linux/amd64` 静态产物和 `fnpack 1.3.4`，发布 FPK 与 `SHA256SUMS`。
 
 目前不发送邮件通知。
 
